@@ -1,0 +1,48 @@
+{
+  "agent": {
+    "name": "stock-monitor-multi-agent",
+    "version": "2.0.0",
+    "description": "Modular three-agent system with tools: Portfolio Risk Scanner, News Impact Analyzer, Daily Summary Generator",
+    "runtime": "python3",
+    "entrypoint": "main.py",
+    "schedule": "*/15 * * * *",
+    "environment": {
+      "PORTFOLIO_FILE": "portfolio.json",
+      "NEWS_SOURCE": "yfinance"
+    }
+  },
+  "dependencies": {
+    "requirements": "requirements.txt"
+  },
+  "inputs": {
+    "portfolio": "portfolio.json"
+  },
+  "outputs": {
+    "results": "monitoring_results.json",
+    "logs": "stock_monitor.log"
+  },
+  "alerts": {
+    "enabled": true,
+    "channels": ["email", "slack"],
+    "conditions": {
+      "high_risk": "risk_alerts.length > 2",
+      "concentration": "concentration_alerts.length > 0",
+      "high_impact_news": "news_analysis.high_impact_count > 1"
+    }
+  },
+  "agents": {
+    "risk_scanner": {
+      "description": "Scans portfolio for risk metrics and concentration",
+      "outputs": ["risk_alerts", "concentration_alerts", "holdings_data"]
+    },
+    "news_analyzer": {
+      "description": "Analyzes news headlines for sentiment and impact",
+      "outputs": ["sentiment_analysis", "high_impact_news"]
+    },
+    "summary_generator": {
+      "description": "Generates daily portfolio summary dashboard",
+      "inputs": ["risk_scanner.outputs", "news_analyzer.outputs"],
+      "outputs": ["daily_summary"]
+    }
+  }
+}

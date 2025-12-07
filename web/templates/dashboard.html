@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Monitor Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .header .last-update {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            color: #333;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .stat-card .value.positive {
+            color: #10b981;
+        }
+
+        .stat-card .value.negative {
+            color: #ef4444;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .chart-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .holdings-table {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .holdings-table h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .trend-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .trend-bullish {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .trend-bearish {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alerts-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .alerts-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1e40af;
+        }
+
+        .news-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .news-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .news-item {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-headline {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .news-meta {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .sentiment-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .sentiment-bullish {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .sentiment-bearish {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sentiment-neutral {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Portfolio Monitor</h1>
+            <div class="subtitle">Real-time portfolio tracking with AI-powered insights</div>
+            <div class="last-update" id="lastUpdate">Loading...</div>
+            <button class="refresh-btn" onclick="refreshData()" id="refreshBtn">
+                🔄 Refresh Data
+            </button>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Loading portfolio data...</div>
+        </div>
+
+        <div id="dashboard" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Total Value</div>
+                    <div class="value" id="totalValue">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Daily Change</div>
+                    <div class="value" id="dailyChange">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Unrealized P&L</div>
+                    <div class="value" id="unrealizedPnl">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Holdings</div>
+                    <div class="value" id="holdingsCount">0</div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h2>Portfolio Allocation by Ticker</h2>
+                    <canvas id="allocationChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h2>Sector Allocation</h2>
+                    <canvas id="sectorChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h2>Daily Gain/Loss</h2>
+                    <canvas id="dailyPerformanceChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h2>Overall Gain/Loss</h2>
+                    <canvas id="overallPerformanceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="alerts-section" id="alertsSection">
+                <h2>⚠️ Risk Alerts</h2>
+                <div id="alertsContainer"></div>
+            </div>
+
+            <div class="holdings-table">
+                <h2>Holdings</h2>
+                <table id="holdingsTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)" style="cursor: pointer;">Ticker ▲▼</th>
+                            <th onclick="sortTable(1)" style="cursor: pointer;">Shares ▲▼</th>
+                            <th onclick="sortTable(2)" style="cursor: pointer;">Price ▲▼</th>
+                            <th onclick="sortTable(3)" style="cursor: pointer;">Value ▲▼</th>
+                            <th onclick="sortTable(4)" style="cursor: pointer;">Day Change ▲▼</th>
+                            <th onclick="sortTable(5)" style="cursor: pointer;">Unrealized P&L ▲▼</th>
+                            <th onclick="sortTable(6)" style="cursor: pointer;">P&L % ▲▼</th>
+                            <th onclick="sortTable(7)" style="cursor: pointer;">Trend ▲▼</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdingsBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="news-section">
+                <h2>📰 Latest News</h2>
+                <div id="newsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allocationChart, sectorChart, dailyPerformanceChart, overallPerformanceChart;
+
+        async function loadData() {
+            try {
+                const response = await fetch('/api/portfolio');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                updateDashboard(data);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loading').innerHTML = `
+                    <div style="color: #ef4444;">
+                        ❌ Error loading data: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function updateDashboard(data) {
+            const risk = data.risk_scan;
+            const news = data.news_analysis;
+            const summary = data.daily_summary;
+
+            // Update timestamp
+            const timestamp = new Date(data.timestamp);
+            document.getElementById('lastUpdate').textContent = 
+                `Last updated: ${timestamp.toLocaleString()}`;
+
+            // Update stats
+            document.getElementById('totalValue').textContent = 
+                `$${risk.total_value.toLocaleString()}`;
+            
+            const dailyMove = summary.portfolio_metrics.total_value > 0 ? 
+                ((risk.total_value - summary.portfolio_metrics.total_value) / summary.portfolio_metrics.total_value * 100) : 0;
+            const dailyChangeEl = document.getElementById('dailyChange');
+            dailyChangeEl.textContent = `${dailyMove >= 0 ? '+' : ''}${dailyMove.toFixed(2)}%`;
+            dailyChangeEl.className = `value ${dailyMove >= 0 ? 'positive' : 'negative'}`;
+
+            const pnlEl = document.getElementById('unrealizedPnl');
+            pnlEl.textContent = `$${risk.total_unrealized_pnl.toLocaleString()}`;
+            pnlEl.className = `value ${risk.total_unrealized_pnl >= 0 ? 'positive' : 'negative'}`;
+
+            document.getElementById('holdingsCount').textContent = risk.holdings.length;
+
+            // Update charts
+            updateCharts(risk.holdings, data);
+
+            // Update alerts
+            updateAlerts(risk.risk_alerts, risk.concentration_alerts);
+
+            // Update holdings table
+            updateHoldingsTable(risk.holdings);
+
+            // Update news
+            updateNews(news.analyses);
+        }
+
+        function updateCharts(holdings, data) {
+            // Calculate total value for percentages
+            const totalValue = holdings.reduce((sum, h) => sum + h.position_value, 0);
+            
+            // Sort holdings by position value (descending) for allocation chart
+            const sortedHoldings = [...holdings].sort((a, b) => b.position_value - a.position_value);
+            
+            // Allocation Chart
+            const allocationCtx = document.getElementById('allocationChart').getContext('2d');
+            if (allocationChart) allocationChart.destroy();
+            
+            allocationChart = new Chart(allocationCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: sortedHoldings.map(h => {
+                        const percentage = ((h.position_value / totalValue) * 100).toFixed(1);
+                        return `${h.ticker} (${percentage}%)`;
+                    }),
+                    datasets: [{
+                        data: sortedHoldings.map(h => h.position_value),
+                        backgroundColor: [
+                            '#667eea', '#764ba2', '#f093fb', '#4facfe',
+                            '#43e97b', '#fa709a', '#fee140', '#30cfd0',
+                            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4',
+                            '#ffeaa7', '#dfe6e9', '#74b9ff', '#a29bfe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    size: 13
+                                },
+                                padding: 12,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const value = data.datasets[0].data[i];
+                                            const percentage = ((value / totalValue) * 100).toFixed(1);
+                                            return {
+                                                text: `${sortedHoldings[i].ticker}: ${percentage}%`,
+                                                fillStyle: data.datasets[0].backgroundColor[i],
+                                                hidden: false,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed;
+                                    const percentage = ((value / totalValue) * 100).toFixed(1);
+                                    const ticker = sortedHoldings[context.dataIndex].ticker;
+                                    return `${ticker}: ${percentage}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Sector Allocation Chart
+            const sectorCtx = document.getElementById('sectorChart').getContext('2d');
+            if (sectorChart) sectorChart.destroy();
+            
+            const sectorData = data.sector_allocation || [];
+            
+            sectorChart = new Chart(sectorCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: sectorData.map(s => s.sector),
+                    datasets: [{
+                        data: sectorData.map(s => s.value),
+                        backgroundColor: [
+                            '#667eea', '#764ba2', '#f093fb', '#4facfe',
+                            '#43e97b', '#fa709a', '#fee140', '#30cfd0',
+                            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4',
+                            '#ffeaa7', '#dfe6e9', '#74b9ff', '#a29bfe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    size: 13
+                                },
+                                padding: 12,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const percentage = sectorData[i].percentage.toFixed(1);
+                                            return {
+                                                text: `${sectorData[i].sector}: ${percentage}%`,
+                                                fillStyle: data.datasets[0].backgroundColor[i],
+                                                hidden: false,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const sector = sectorData[context.dataIndex];
+                                    return `${sector.sector}: ${sector.percentage.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Daily Performance Chart (Day Change %)
+            const dailyPerformanceCtx = document.getElementById('dailyPerformanceChart').getContext('2d');
+            if (dailyPerformanceChart) dailyPerformanceChart.destroy();
+            
+            dailyPerformanceChart = new Chart(dailyPerformanceCtx, {
+                type: 'bar',
+                data: {
+                    labels: holdings.map(h => h.ticker),
+                    datasets: [{
+                        label: 'Day Change %',
+                        data: holdings.map(h => h.day_change_pct),
+                        backgroundColor: holdings.map(h => 
+                            h.day_change_pct >= 0 ? '#10b981' : '#ef4444'
+                        )
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Overall Performance Chart (Unrealized P&L %)
+            const overallPerformanceCtx = document.getElementById('overallPerformanceChart').getContext('2d');
+            if (overallPerformanceChart) overallPerformanceChart.destroy();
+            
+            overallPerformanceChart = new Chart(overallPerformanceCtx, {
+                type: 'bar',
+                data: {
+                    labels: holdings.map(h => h.ticker),
+                    datasets: [{
+                        label: 'Overall Gain/Loss %',
+                        data: holdings.map(h => h.unrealized_pnl_pct),
+                        backgroundColor: holdings.map(h => 
+                            h.unrealized_pnl_pct >= 0 ? '#10b981' : '#ef4444'
+                        )
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateAlerts(riskAlerts, concentrationAlerts) {
+            const container = document.getElementById('alertsContainer');
+            const allAlerts = [...riskAlerts, ...concentrationAlerts];
+            
+            if (allAlerts.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">✅ No alerts - portfolio looks good!</div>';
+                return;
+            }
+
+            container.innerHTML = allAlerts.map(alert => 
+                `<div class="alert alert-warning">${alert}</div>`
+            ).join('');
+        }
+
+        function updateHoldingsTable(holdings) {
+            const tbody = document.getElementById('holdingsBody');
+            tbody.innerHTML = holdings.map(h => `
+                <tr>
+                    <td><strong>${h.ticker}</strong></td>
+                    <td>${h.shares}</td>
+                    <td>$${h.current_price.toFixed(2)}</td>
+                    <td>$${h.position_value.toLocaleString()}</td>
+                    <td class="${h.day_change_pct >= 0 ? 'positive' : 'negative'}">
+                        ${h.day_change_pct >= 0 ? '+' : ''}${h.day_change_pct.toFixed(2)}%
+                    </td>
+                    <td class="${h.unrealized_pnl >= 0 ? 'positive' : 'negative'}">
+                        $${h.unrealized_pnl.toLocaleString()}
+                    </td>
+                    <td>
+                        <span class="trend-badge trend-${h.trend.toLowerCase()}">
+                            ${h.trend}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateNews(analyses) {
+            const container = document.getElementById('newsContainer');
+            const recentNews = analyses.slice(0, 10);
+            
+            if (recentNews.length === 0) {
+                container.innerHTML = '<div style="color: #999;">No news available</div>';
+                return;
+            }
+
+            container.innerHTML = recentNews.map(news => `
+                <div class="news-item">
+                    <div class="news-headline">
+                        ${news.headline}
+                        <span class="sentiment-badge sentiment-${news.sentiment.toLowerCase()}">
+                            ${news.sentiment}
+                        </span>
+                    </div>
+                    <div class="news-meta">
+                        ${news.source} 
+                        ${news.related_tickers.length > 0 ? 
+                            `• Related: ${news.related_tickers.join(', ')}` : ''}
+                        • Confidence: ${news.confidence_score}/5
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function refreshData() {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Refreshing...';
+            
+            try {
+                const response = await fetch('/api/refresh');
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Error refreshing:', error);
+                alert('Error refreshing data: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 Refresh Data';
+            }
+        }
+
+        // Table sorting functionality
+        let sortDirection = {};
+        
+        function sortTable(columnIndex) {
+            const table = document.getElementById('holdingsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Toggle sort direction
+            if (!sortDirection[columnIndex]) {
+                sortDirection[columnIndex] = 'asc';
+            } else {
+                sortDirection[columnIndex] = sortDirection[columnIndex] === 'asc' ? 'desc' : 'asc';
+            }
+            
+            const direction = sortDirection[columnIndex];
+            
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+                
+                // Remove $ and , for numeric columns
+                aValue = aValue.replace(/[$,]/g, '');
+                bValue = bValue.replace(/[$,]/g, '');
+                
+                // Try to parse as number
+                const aNum = parseFloat(aValue);
+                const bNum = parseFloat(bValue);
+                
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return direction === 'asc' ? aNum - bNum : bNum - aNum;
+                }
+                
+                // String comparison
+                return direction === 'asc' 
+                    ? aValue.localeCompare(bValue)
+                    : bValue.localeCompare(aValue);
+            });
+            
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Load data on page load
+        loadData();
+        
+        // Auto-refresh every 5 minutes
+        setInterval(loadData, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
