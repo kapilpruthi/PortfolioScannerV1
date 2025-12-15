@@ -12,7 +12,7 @@ from datetime import datetime
 from tools import PriceFetcher, NewsFetcher, DataLoader
 
 # Import agents
-from agents import PortfolioAgent, AnalysisAgent, SummaryAgent
+from agents import PortfolioAgent, AnalysisAgent, SummaryAgent, OptimizationAgent
 
 
 class Orchestrator:
@@ -48,6 +48,7 @@ class Orchestrator:
         self.portfolio_agent = PortfolioAgent(self.price_fetcher)
         self.analysis_agent = AnalysisAgent(self.news_fetcher, self.tickers)
         self.summary_agent = SummaryAgent()
+        self.optimization_agent = OptimizationAgent()
         
         print(f"✓ Loaded {len(self.portfolio)} holdings")
         print(f"✓ Monitoring tickers: {', '.join(self.tickers)}\n")
@@ -74,8 +75,12 @@ class Orchestrator:
         news_results = self.analysis_agent.analyze(source=news_source)
         
         # Agent 3: Daily Summary Generator
-        print("\n[3/3] Generating Daily Summary...")
+        print("\n[3/4] Generating Daily Summary...")
         summary_results = self.summary_agent.generate(risk_results, news_results)
+        
+        # Agent 4: Portfolio Optimization
+        print("\n[4/4] Running Portfolio Optimization...")
+        optimization_results = self.optimization_agent.analyze(risk_results['holdings'])
         
         # Display summary
         print("\n" + "=" * 70)
@@ -86,7 +91,8 @@ class Orchestrator:
         results = {
             'risk_scan': risk_results,
             'news_analysis': news_results,
-            'daily_summary': summary_results
+            'daily_summary': summary_results,
+            'optimization': optimization_results
         }
         
         # Save results

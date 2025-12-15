@@ -1,5 +1,17 @@
 # Changelog
 
+## Version 2.1.0 - Portfolio Optimization (2025-12-14)
+
+### New Features
+
+**Added:**
+- **Portfolio Optimization Agent**: New agent `agents/optimization_agent.py`
+  - Tax Loss Harvesting: Identifies positions to sell to offset gains
+  - Underperformer Detection: Flags assets with >5% loss or bearish trend
+  - Low Impact Analysis: Finds "dust" positions (<1% allocation)
+- **Dashboard Upgrade**: New "Portfolio Optimization" section in web UI
+- **Integration**: `OptimizationAgent` added to main orchestrator pipeline
+
 ## Version 2.0.0 - Modular Architecture (2025-12-02)
 
 ### Major Restructuring

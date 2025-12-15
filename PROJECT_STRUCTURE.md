@@ -10,7 +10,8 @@ PortfolioScanner/
 │   ├── __init__.py
 │   ├── portfolio_agent.py       # Agent 1: Portfolio Risk Scanner
 │   ├── analysis_agent.py        # Agent 2: News Impact Analyzer
-│   └── summary_agent.py         # Agent 3: Daily Summary Generator
+│   ├── optimization_agent.py    # Agent 3: Portfolio Optimization
+│   └── summary_agent.py         # Agent 4: Daily Summary Generator
 │
 ├── tools/                       # Tool modules
 │   ├── __init__.py
@@ -130,6 +131,17 @@ PortfolioScanner/
 - Company name to ticker mapping
 - Portfolio-aware (only analyzes relevant news)
 
+#### `agents/optimization_agent.py`
+**Purpose:** Identify tax loss harvesting and cleanup opportunities
+
+**Key Methods:**
+- `analyze(holdings)` - Run optimization analysis
+
+**Features:**
+- Detects tax loss candidates
+- Flags underperforming assets
+- Identifies low-impact positions
+
 #### `agents/summary_agent.py`
 **Purpose:** Generate daily portfolio summary
 
@@ -168,11 +180,14 @@ PortfolioScanner/
    ├─ Uses NewsFetcher to get headlines
    └─ Returns news analysis
    ↓
-7. SummaryAgent.generate()
-   ├─ Combines risk + news data
+7. OptimizationAgent.analyze()
+   └─ Integration of optimization insights
+   ↓
+8. SummaryAgent.generate()
+   ├─ Combines risk + news + optimization data
    └─ Returns formatted summary
    ↓
-8. DataLoader.save_results()
+9. DataLoader.save_results()
    └─ Saves to monitoring_results.json
 ```
 

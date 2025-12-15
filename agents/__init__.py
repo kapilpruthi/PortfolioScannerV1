@@ -3,5 +3,6 @@
 from .portfolio_agent import PortfolioAgent
 from .analysis_agent import AnalysisAgent
 from .summary_agent import SummaryAgent
+from .optimization_agent import OptimizationAgent
 
-__all__ = ['PortfolioAgent', 'AnalysisAgent', 'SummaryAgent']
+__all__ = ['PortfolioAgent', 'AnalysisAgent', 'SummaryAgent', 'OptimizationAgent']

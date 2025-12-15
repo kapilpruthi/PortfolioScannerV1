@@ -1,8 +1,8 @@
 # Stock Portfolio Monitor - Multi-Agent System
 
-A modular three-agent system that monitors your stock portfolio with risk scanning, news impact analysis, and daily summaries. Built for AgentCore deployment with clean separation of tools and agents.
+A modular multi-agent system that monitors your stock portfolio with risk scanning, news impact analysis, portfolio optimization, and daily summaries. Built for AgentCore deployment with clean separation of tools and agents.
 
-## Three Core Agents
+## Four Core Agents
 
 ### 1. Portfolio Risk Scanner
 Analyzes your holdings and generates risk alerts:
@@ -21,7 +21,13 @@ Fetches and analyzes real-time news using Yahoo Finance:
 - **Confidence score** (1-5) for each headline
 - Example: *"Headline: 'Apple delays M3 Mac launch' → Bearish impact on AAPL (Score: 3)"*
 
-### 3. Daily Summary Generator
+### 3. Portfolio Optimization Agent
+Identifies opportunities to improve portfolio health:
+- **Tax Loss Harvesting**: Suggests positions to sell to offset capital gains
+- **Underperformers**: Flags stocks with >5% loss or bearish trends
+- **Low Impact Holdings**: Identifies small "dust" positions (<1% allocation)
+
+### 4. Daily Summary Generator
 Creates a concise dashboard combining all insights:
 ```
 Portfolio Summary — Dec 2
@@ -57,6 +63,11 @@ Opportunities: AMZN near support, MSFT trending up
 - **Sentiment Analysis** - AI-powered sentiment scoring
 - **Impact Assessment** - Confidence scores for each news item
 
+### 🎯 Portfolio Optimization
+- **Tax Loss Harvesting** - Identify opportunities to offset gains
+- **Performance Watchlist** - Flag significant underperformers
+- **Clean Up** - Find low-impact "dust" positions
+
 ## Project Structure
 
 ```
@@ -65,6 +76,7 @@ Opportunities: AMZN near support, MSFT trending up
 ├── agents/                    # Agent modules
 │   ├── portfolio_agent.py     # Risk scanner
 │   ├── analysis_agent.py      # News analyzer
+│   ├── optimization_agent.py  # Optimization engine
 │   └── summary_agent.py       # Summary generator
 ├── tools/                     # Tool modules
 │   ├── price_fetcher.py       # Yahoo Finance integration
@@ -177,6 +189,10 @@ Edit `agentcore_config.json`:
     "analyses": [...],
     "high_impact_news": [...]
   },
+  "optimization": {
+    "tax_loss_candidates": [...],
+    "underperformers": [...]
+  },
   "daily_summary": {
     "summary_text": "...",
     "portfolio_metrics": {...}
@@ -208,9 +224,14 @@ Initializing agents...
 ✓ Analyzed 7 headlines
 ✓ High-impact news: 2
 
-[3/3] Generating Daily Summary...
+[3/4] Generating Daily Summary...
 [Summary Agent] Generating daily summary...
 ✓ Summary generated
+
+[4/4] Running Portfolio Optimization...
+[Optimization Agent] Analyzing portfolio opportunities...
+✓ Found 1 tax loss candidates
+✓ Found 2 underperformers
 
 ======================================================================
 Portfolio Summary — Dec 2

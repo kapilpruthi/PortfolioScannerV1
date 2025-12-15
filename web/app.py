@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tools import DataLoader, PriceFetcher, NewsFetcher
-from agents import PortfolioAgent, AnalysisAgent, SummaryAgent
+from agents import PortfolioAgent, AnalysisAgent, SummaryAgent, OptimizationAgent
 
 app = Flask(__name__)
 
@@ -176,11 +176,13 @@ def get_portfolio_data(force_refresh=False):
     portfolio_agent = PortfolioAgent(price_fetcher)
     analysis_agent = AnalysisAgent(news_fetcher, tickers)
     summary_agent = SummaryAgent()
+    optimization_agent = OptimizationAgent()
     
     # Run analysis
     risk_results = portfolio_agent.scan(portfolio)
     news_results = analysis_agent.analyze(source='yfinance')
     summary_results = summary_agent.generate(risk_results, news_results)
+    optimization_results = optimization_agent.analyze(risk_results['holdings'])
     
     # Calculate sector allocation
     sector_allocation = classify_holdings_by_sector(risk_results['holdings'])
@@ -190,6 +192,7 @@ def get_portfolio_data(force_refresh=False):
         'risk_scan': risk_results,
         'news_analysis': news_results,
         'daily_summary': summary_results,
+        'optimization': optimization_results,
         'sector_allocation': sector_allocation,
         'timestamp': datetime.now().isoformat()
     }

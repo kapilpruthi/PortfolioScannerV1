@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +30,7 @@
             border-radius: 15px;
             padding: 30px;
             margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         .header h1 {
@@ -83,7 +84,7 @@
             background: white;
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         .stat-card .label {
@@ -108,6 +109,67 @@
             color: #ef4444;
         }
 
+        .optimization-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .optimization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .opt-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .opt-card h3 {
+            color: #444;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .opt-list {
+            list-style: none;
+        }
+
+        .opt-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .opt-item:last-child {
+            border-bottom: none;
+        }
+
+        .opt-ticker {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .opt-detail {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .tag-loss {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
         .chart-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
@@ -119,7 +181,7 @@
             background: white;
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         .chart-card h2 {
@@ -132,7 +194,7 @@
             background: white;
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
             overflow-x: auto;
         }
@@ -196,7 +258,7 @@
             background: white;
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             margin-bottom: 20px;
         }
 
@@ -229,7 +291,7 @@
             background: white;
             border-radius: 15px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         .news-section h2 {
@@ -299,11 +361,17 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -367,6 +435,13 @@
                 <div id="alertsContainer"></div>
             </div>
 
+            <div class="optimization-section">
+                <h2>🎯 Portfolio Optimization</h2>
+                <div class="optimization-grid" id="optGrid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
             <div class="holdings-table">
                 <h2>Holdings</h2>
                 <table id="holdingsTable">
@@ -401,11 +476,11 @@
             try {
                 const response = await fetch('/api/portfolio');
                 const data = await response.json();
-                
+
                 if (data.error) {
                     throw new Error(data.error);
                 }
-                
+
                 updateDashboard(data);
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('dashboard').style.display = 'block';
@@ -426,14 +501,14 @@
 
             // Update timestamp
             const timestamp = new Date(data.timestamp);
-            document.getElementById('lastUpdate').textContent = 
+            document.getElementById('lastUpdate').textContent =
                 `Last updated: ${timestamp.toLocaleString()}`;
 
             // Update stats
-            document.getElementById('totalValue').textContent = 
+            document.getElementById('totalValue').textContent =
                 `$${risk.total_value.toLocaleString()}`;
-            
-            const dailyMove = summary.portfolio_metrics.total_value > 0 ? 
+
+            const dailyMove = summary.portfolio_metrics.total_value > 0 ?
                 ((risk.total_value - summary.portfolio_metrics.total_value) / summary.portfolio_metrics.total_value * 100) : 0;
             const dailyChangeEl = document.getElementById('dailyChange');
             dailyChangeEl.textContent = `${dailyMove >= 0 ? '+' : ''}${dailyMove.toFixed(2)}%`;
@@ -454,6 +529,11 @@
             // Update holdings table
             updateHoldingsTable(risk.holdings);
 
+            // Update optimization
+            if (data.optimization) {
+                updateOptimization(data.optimization);
+            }
+
             // Update news
             updateNews(news.analyses);
         }
@@ -461,14 +541,14 @@
         function updateCharts(holdings, data) {
             // Calculate total value for percentages
             const totalValue = holdings.reduce((sum, h) => sum + h.position_value, 0);
-            
+
             // Sort holdings by position value (descending) for allocation chart
             const sortedHoldings = [...holdings].sort((a, b) => b.position_value - a.position_value);
-            
+
             // Allocation Chart
             const allocationCtx = document.getElementById('allocationChart').getContext('2d');
             if (allocationChart) allocationChart.destroy();
-            
+
             allocationChart = new Chart(allocationCtx, {
                 type: 'doughnut',
                 data: {
@@ -496,7 +576,7 @@
                                     size: 13
                                 },
                                 padding: 12,
-                                generateLabels: function(chart) {
+                                generateLabels: function (chart) {
                                     const data = chart.data;
                                     if (data.labels.length && data.datasets.length) {
                                         return data.labels.map((label, i) => {
@@ -516,7 +596,7 @@
                         },
                         tooltip: {
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     const value = context.parsed;
                                     const percentage = ((value / totalValue) * 100).toFixed(1);
                                     const ticker = sortedHoldings[context.dataIndex].ticker;
@@ -531,9 +611,9 @@
             // Sector Allocation Chart
             const sectorCtx = document.getElementById('sectorChart').getContext('2d');
             if (sectorChart) sectorChart.destroy();
-            
+
             const sectorData = data.sector_allocation || [];
-            
+
             sectorChart = new Chart(sectorCtx, {
                 type: 'doughnut',
                 data: {
@@ -558,7 +638,7 @@
                                     size: 13
                                 },
                                 padding: 12,
-                                generateLabels: function(chart) {
+                                generateLabels: function (chart) {
                                     const data = chart.data;
                                     if (data.labels.length && data.datasets.length) {
                                         return data.labels.map((label, i) => {
@@ -577,7 +657,7 @@
                         },
                         tooltip: {
                             callbacks: {
-                                label: function(context) {
+                                label: function (context) {
                                     const sector = sectorData[context.dataIndex];
                                     return `${sector.sector}: ${sector.percentage.toFixed(1)}%`;
                                 }
@@ -590,7 +670,7 @@
             // Daily Performance Chart (Day Change %)
             const dailyPerformanceCtx = document.getElementById('dailyPerformanceChart').getContext('2d');
             if (dailyPerformanceChart) dailyPerformanceChart.destroy();
-            
+
             dailyPerformanceChart = new Chart(dailyPerformanceCtx, {
                 type: 'bar',
                 data: {
@@ -598,7 +678,7 @@
                     datasets: [{
                         label: 'Day Change %',
                         data: holdings.map(h => h.day_change_pct),
-                        backgroundColor: holdings.map(h => 
+                        backgroundColor: holdings.map(h =>
                             h.day_change_pct >= 0 ? '#10b981' : '#ef4444'
                         )
                     }]
@@ -614,7 +694,7 @@
                         y: {
                             beginAtZero: true,
                             ticks: {
-                                callback: function(value) {
+                                callback: function (value) {
                                     return value + '%';
                                 }
                             }
@@ -626,7 +706,7 @@
             // Overall Performance Chart (Unrealized P&L %)
             const overallPerformanceCtx = document.getElementById('overallPerformanceChart').getContext('2d');
             if (overallPerformanceChart) overallPerformanceChart.destroy();
-            
+
             overallPerformanceChart = new Chart(overallPerformanceCtx, {
                 type: 'bar',
                 data: {
@@ -634,7 +714,7 @@
                     datasets: [{
                         label: 'Overall Gain/Loss %',
                         data: holdings.map(h => h.unrealized_pnl_pct),
-                        backgroundColor: holdings.map(h => 
+                        backgroundColor: holdings.map(h =>
                             h.unrealized_pnl_pct >= 0 ? '#10b981' : '#ef4444'
                         )
                     }]
@@ -650,7 +730,7 @@
                         y: {
                             beginAtZero: true,
                             ticks: {
-                                callback: function(value) {
+                                callback: function (value) {
                                     return value + '%';
                                 }
                             }
@@ -663,13 +743,13 @@
         function updateAlerts(riskAlerts, concentrationAlerts) {
             const container = document.getElementById('alertsContainer');
             const allAlerts = [...riskAlerts, ...concentrationAlerts];
-            
+
             if (allAlerts.length === 0) {
                 container.innerHTML = '<div class="alert alert-info">✅ No alerts - portfolio looks good!</div>';
                 return;
             }
 
-            container.innerHTML = allAlerts.map(alert => 
+            container.innerHTML = allAlerts.map(alert =>
                 `<div class="alert alert-warning">${alert}</div>`
             ).join('');
         }
@@ -700,7 +780,7 @@
         function updateNews(analyses) {
             const container = document.getElementById('newsContainer');
             const recentNews = analyses.slice(0, 10);
-            
+
             if (recentNews.length === 0) {
                 container.innerHTML = '<div style="color: #999;">No news available</div>';
                 return;
@@ -716,19 +796,98 @@
                     </div>
                     <div class="news-meta">
                         ${news.source} 
-                        ${news.related_tickers.length > 0 ? 
-                            `• Related: ${news.related_tickers.join(', ')}` : ''}
+                        ${news.related_tickers.length > 0 ?
+                    `• Related: ${news.related_tickers.join(', ')}` : ''}
                         • Confidence: ${news.confidence_score}/5
                     </div>
                 </div>
             `).join('');
+
+        }
+
+        function updateOptimization(opt) {
+            const container = document.getElementById('optGrid');
+
+            // Tax Loss Card
+            const taxLossHtml = opt.tax_loss_candidates.length > 0 ?
+                opt.tax_loss_candidates.map(h => `
+                    <li class="opt-item">
+                        <div>
+                            <div class="opt-ticker">${h.ticker}</div>
+                            <div class="opt-detail">Est. Tax Savings: <span style="color: #10b981;">$${h.estimated_tax_savings.toFixed(2)}</span></div>
+                        </div>
+                        <div class="tag-loss">
+                            $${h.unrealized_pnl.toLocaleString()}
+                        </div>
+                    </li>
+                `).join('') : '<li class="opt-item" style="color: #999;">No tax loss opportunities</li>';
+
+            // Underperformers Card
+            const underperfHtml = opt.underperformers.length > 0 ?
+                opt.underperformers.map(h => `
+                    <li class="opt-item">
+                        <div>
+                            <div class="opt-ticker">${h.ticker}</div>
+                            <div class="opt-detail">${h.reason}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="trend-badge trend-${h.trend.toLowerCase()}">${h.trend}</span>
+                        </div>
+                    </li>
+                `).join('') : '<li class="opt-item" style="color: #999;">No underperformers detected</li>';
+
+            // Low Impact Card
+            const lowImpactHtml = opt.low_impact_holdings.length > 0 ?
+                opt.low_impact_holdings.map(h => `
+                    <li class="opt-item">
+                        <div>
+                            <div class="opt-ticker">${h.ticker}</div>
+                            <div class="opt-detail">$${h.position_value.toLocaleString()}</div>
+                        </div>
+                        <div class="opt-detail">
+                            ${h.allocation_pct.toFixed(2)}%
+                        </div>
+                    </li>
+                `).join('') : '<li class="opt-item" style="color: #999;">No low impact holdings</li>';
+
+            container.innerHTML = `
+                <div class="opt-card">
+                    <h3>📉 Tax Loss Harvesting</h3>
+                    <div style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Sell these to offset capital gains.
+                    </div>
+                    <ul class="opt-list">
+                        ${taxLossHtml}
+                    </ul>
+                </div>
+
+                <div class="opt-card">
+                    <h3>⚠️ Watchlist / Underperformers</h3>
+                    <div style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        High loss or bearish trends.
+                    </div>
+                    <ul class="opt-list">
+                        ${underperfHtml}
+                    </ul>
+                </div>
+
+                <div class="opt-card">
+                    <h3>🧹 Low Impact (< 1%)</h3>
+                    <div style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Consider consolidating these small positions.
+                    </div>
+                    <ul class="opt-list">
+                        ${lowImpactHtml}
+                    </ul>
+                </div>
+            `;
         }
 
         async function refreshData() {
             const btn = document.getElementById('refreshBtn');
             btn.disabled = true;
             btn.textContent = '⏳ Refreshing...';
-            
+
             try {
                 const response = await fetch('/api/refresh');
                 const data = await response.json();
@@ -744,52 +903,53 @@
 
         // Table sorting functionality
         let sortDirection = {};
-        
+
         function sortTable(columnIndex) {
             const table = document.getElementById('holdingsTable');
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr'));
-            
+
             // Toggle sort direction
             if (!sortDirection[columnIndex]) {
                 sortDirection[columnIndex] = 'asc';
             } else {
                 sortDirection[columnIndex] = sortDirection[columnIndex] === 'asc' ? 'desc' : 'asc';
             }
-            
+
             const direction = sortDirection[columnIndex];
-            
+
             rows.sort((a, b) => {
                 let aValue = a.cells[columnIndex].textContent.trim();
                 let bValue = b.cells[columnIndex].textContent.trim();
-                
+
                 // Remove $ and , for numeric columns
                 aValue = aValue.replace(/[$,]/g, '');
                 bValue = bValue.replace(/[$,]/g, '');
-                
+
                 // Try to parse as number
                 const aNum = parseFloat(aValue);
                 const bNum = parseFloat(bValue);
-                
+
                 if (!isNaN(aNum) && !isNaN(bNum)) {
                     return direction === 'asc' ? aNum - bNum : bNum - aNum;
                 }
-                
+
                 // String comparison
-                return direction === 'asc' 
+                return direction === 'asc'
                     ? aValue.localeCompare(bValue)
                     : bValue.localeCompare(aValue);
             });
-            
+
             // Re-append sorted rows
             rows.forEach(row => tbody.appendChild(row));
         }
 
         // Load data on page load
         loadData();
-        
+
         // Auto-refresh every 5 minutes
         setInterval(loadData, 5 * 60 * 1000);
     </script>
 </body>
+
 </html>

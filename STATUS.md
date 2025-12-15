@@ -8,8 +8,8 @@ The Stock Portfolio Monitor has been successfully restructured into a modular, p
 
 - **Python Modules:** 11 files
 - **Documentation Files:** 10 markdown files
-- **Total Lines of Code:** ~950 lines
-- **Agents:** 3 (Portfolio, Analysis, Summary)
+- **Total Lines of Code:** ~1100 lines
+- **Agents:** 4 (Portfolio, Analysis, Optimization, Summary)
 - **Tools:** 3 (DataLoader, PriceFetcher, NewsFetcher)
 - **Test Coverage:** Component-level tests implemented
 
@@ -21,6 +21,7 @@ Modular Three-Agent System
 ├── Agents Layer (business logic)
 │   ├── PortfolioAgent
 │   ├── AnalysisAgent
+│   ├── OptimizationAgent
 │   └── SummaryAgent
 └── Tools Layer (data & APIs)
     ├── DataLoader
@@ -154,8 +155,8 @@ agentcore deploy --config agentcore_config.json
 - [ ] Build web dashboard
 - [ ] Add backtesting capabilities
 - [ ] Support options and crypto
-- [ ] Implement portfolio optimization
-- [ ] Add tax loss harvesting
+- [x] Implement portfolio optimization
+- [x] Add tax loss harvesting
 
 ## 🔧 Maintenance
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Stock Portfolio Monitor is a modular three-agent system with clean separation between tools and agents. The orchestrator coordinates all components for AgentCore deployment.
+The Stock Portfolio Monitor is a modular multi-agent system with clean separation between tools and agents. The orchestrator coordinates all components for AgentCore deployment.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -38,6 +38,16 @@ The Stock Portfolio Monitor is a modular three-agent system with clean separatio
         │                                           │
         │                                           │
         └─────────────────────┬─────────────────────┘
+                              │
+                              ▼
+                    ┌──────────────────┐
+                    │ OptimizationAgent│
+                    ├──────────────────┤
+                    │ Identifies:      │
+                    │ • Tax loss opps  │
+                    │ • Underperformers│
+                    │ • Dust positions │
+                    └──────────────────┘
                               │
                               ▼
                     ┌──────────────────┐
@@ -149,13 +159,42 @@ The Stock Portfolio Monitor is a modular three-agent system with clean separatio
 }
 ```
 
-### Agent 3: Daily Summary Generator
+### Agent 3: Portfolio Optimization Agent
+
+**Purpose**: Identify opportunities for tax loss harvesting and portfolio cleanup
+
+**Inputs**:
+- Risk scan results (Holdings with P&L data)
+
+**Processing**:
+1. Filter holdings with unrealized losses < 0
+2. Calculate estimated tax savings (assuming 25% rate)
+3. Identify underperformers (Loss > 5% or Bearish trend)
+4. Identify low-impact holdings (< 1% allocation)
+
+**Outputs**:
+```json
+{
+  "tax_loss_candidates": [
+    {
+      "ticker": "INTC",
+      "unrealized_pnl": -1000.0,
+      "estimated_tax_savings": 250.0
+    }
+  ],
+  "underperformers": [...],
+  "low_impact_holdings": [...]
+}
+```
+
+### Agent 4: Daily Summary Generator
 
 **Purpose**: Synthesize insights into actionable dashboard
 
 **Inputs**:
 - Risk scan results (from Agent 1)
 - News analysis (from Agent 2)
+- Optimization results (from Agent 3)
 
 **Processing**:
 1. Calculate portfolio-level metrics
@@ -201,10 +240,9 @@ News Impact: 2 high-impact headlines detected
    - Sentiment and impact analysis
    - Ticker mapping
 
-4. **Agent 3 Execution** (after 1 & 2 complete)
-   - Aggregate results
-   - Generate summary
-   - Format output
+4. **Agent 3 & 4 Execution**
+   - Run Optimization Agent on risk results
+   - Run Summary Agent (aggregating all data)
 
 5. **Output & Alerting**
    - Save to `monitoring_results.json`
@@ -242,6 +280,6 @@ News Impact: 2 high-impact headlines detected
 3. **Backtesting**: Historical performance simulation
 4. **Web Dashboard**: Real-time visualization
 5. **Multi-Asset**: Support options, crypto, bonds
-6. **Portfolio Optimization**: Suggest rebalancing strategies
-7. **Tax Loss Harvesting**: Identify opportunities
+6. **Portfolio Optimization**: Suggest rebalancing strategies (Partially implemented)
+7. **Tax Loss Harvesting**: Identify opportunities (Implemented)
 8. **Correlation Analysis**: Detect portfolio diversification gaps
