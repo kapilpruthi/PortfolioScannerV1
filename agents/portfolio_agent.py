@@ -9,14 +9,16 @@ from datetime import datetime
 class PortfolioAgent:
     """Agent responsible for portfolio risk analysis and scanning."""
     
-    def __init__(self, price_fetcher):
+    def __init__(self, price_fetcher, security_supervisor=None):
         """
         Initialize portfolio agent.
         
         Args:
             price_fetcher: PriceFetcher instance for getting price data
+            security_supervisor: SecuritySupervisor instance for monitoring
         """
         self.price_fetcher = price_fetcher
+        self.security_supervisor = security_supervisor
         self.holdings_data = []
     
     def calculate_ema(self, prices: pd.Series, period: int = 20) -> float:
@@ -49,6 +51,30 @@ class PortfolioAgent:
         ticker = holding['ticker']
         shares = holding['shares']
         cost_basis = holding['cost_basis']
+        
+        # Validate API call with security supervisor
+        if self.security_supervisor:
+            if not self.security_supervisor.validate_api_call(
+                "PortfolioAgent", f"yahoo_finance_history_{ticker}", 
+                {"ticker": ticker, "period": "1mo"}
+            ):
+                print(f"  ⚠ Security supervisor blocked API call for {ticker}")
+                # Return basic data without market metrics
+                position_value = cost_basis * shares
+                return {
+                    'ticker': ticker,
+                    'shares': shares,
+                    'current_price': round(cost_basis, 2),
+                    'position_value': round(position_value, 2),
+                    'day_change_pct': 0.0,
+                    'week_volatility': 0.0,
+                    'month_volatility': 0.0,
+                    'trend': 'BLOCKED',
+                    'unrealized_pnl': 0.0,
+                    'unrealized_pnl_pct': 0.0,
+                    'is_highest_move': False,
+                    'max_daily_move_1m': 0.0
+                }
         
         # Fetch price data
         hist_1m = self.price_fetcher.fetch_history(ticker, period="1mo")

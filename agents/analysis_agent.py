@@ -7,16 +7,18 @@ from datetime import datetime
 class AnalysisAgent:
     """Agent responsible for news sentiment and impact analysis."""
     
-    def __init__(self, news_fetcher, portfolio_tickers: List[str]):
+    def __init__(self, news_fetcher, portfolio_tickers: List[str], security_supervisor=None):
         """
         Initialize analysis agent.
         
         Args:
             news_fetcher: NewsFetcher instance for getting headlines
             portfolio_tickers: List of tickers in portfolio for context
+            security_supervisor: SecuritySupervisor instance for monitoring
         """
         self.news_fetcher = news_fetcher
         self.portfolio_tickers = portfolio_tickers
+        self.security_supervisor = security_supervisor
     
     def analyze_headline(self, headline: str, source: str = "Unknown") -> Dict[str, Any]:
         """
@@ -110,6 +112,24 @@ class AnalysisAgent:
             Complete news analysis results
         """
         print("[Analysis Agent] Analyzing news impact...")
+        
+        # Validate API call with security supervisor
+        if self.security_supervisor:
+            if not self.security_supervisor.validate_api_call(
+                "AnalysisAgent", f"news_fetch_{source}", 
+                {"source": source, "tickers": self.portfolio_tickers}
+            ):
+                print("  ⚠ Security supervisor blocked news API call")
+                return {
+                    'timestamp': datetime.now().isoformat(),
+                    'total_headlines': 0,
+                    'high_impact_count': 0,
+                    'bearish_count': 0,
+                    'bullish_count': 0,
+                    'analyses': [],
+                    'high_impact_news': [],
+                    'security_blocked': True
+                }
         
         # Fetch headlines (pass tickers for yfinance)
         if source == "yfinance":
